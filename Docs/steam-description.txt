@@ -1,0 +1,13 @@
+[b]The vanilla research window, in the look of the UI Rethemed mods.[/b]
+
+Built on [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406]UI Rethemed - Core[/url], so it follows the palette chosen in Core's settings.
+
+[h2]Features[/h2]
+[list]
+[*][b]Same window, new look:[/b] The vanilla layout and behavior are kept. The window gets Core's background and title bar, and the project cards, tabs, panels, buttons and progress bar are drawn in Core's style.
+[*][b]Double-click to research:[/b] Double-click a project to start researching it.
+[/list]
+
+[h2]Compatibility[/h2]
+With [b]Research: Organized[/b], which has its own UI Rethemed look, only the double-click is added.
+Safe to add to or remove from an existing save.
