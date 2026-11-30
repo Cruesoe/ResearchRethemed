@@ -24,6 +24,7 @@ namespace ResearchRethemed
             new[] { typeof(Rect), typeof(float), typeof(Texture2D), typeof(Texture2D), typeof(bool) });
         private static readonly MethodInfo ButtonText = AccessTools.Method(typeof(Widgets), nameof(Widgets.ButtonText),
             new[] { typeof(Rect), typeof(string), typeof(bool), typeof(bool), typeof(bool), typeof(TextAnchor?) });
+        private static readonly MethodInfo GetLabel = AccessTools.Method(Window, "GetLabel", new[] { typeof(ResearchProjectDef) });
         private static readonly FieldInfo SelectedProject = AccessTools.Field(Window, "selectedProject");
 
         public static void Apply(Harmony harmony)
@@ -57,26 +58,27 @@ namespace ResearchRethemed
 
         private static IEnumerable<CodeInstruction> DrawRightRectTranspiler(IEnumerable<CodeInstruction> instructions) =>
             Redirect(instructions, "DrawRightRect",
-                (DrawMenuSection, nameof(ThemedWidgets.MenuSection)),
-                (DrawTabsOverflow, nameof(ThemedWidgets.TabsOverflow)));
+                (DrawMenuSection, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.MenuSection))),
+                (DrawTabsOverflow, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.TabsOverflow))));
 
         private static IEnumerable<CodeInstruction> DrawProjectInfoTranspiler(IEnumerable<CodeInstruction> instructions) =>
-            Redirect(instructions, "DrawProjectInfo", (DrawMenuSection, nameof(ThemedWidgets.MenuSection)));
+            Redirect(instructions, "DrawProjectInfo", (DrawMenuSection, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.MenuSection))));
 
         private static IEnumerable<CodeInstruction> DrawStartButtonTranspiler(IEnumerable<CodeInstruction> instructions) =>
             Redirect(instructions, "DrawStartButton",
-                (ButtonText, nameof(ThemedWidgets.StartButton)),
-                (DrawHighlight, nameof(ThemedWidgets.LockedHighlight)));
+                (ButtonText, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.StartButton))),
+                (DrawHighlight, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.LockedHighlight))));
 
         private static IEnumerable<CodeInstruction> DrawProjectProgressTranspiler(IEnumerable<CodeInstruction> instructions) =>
-            Redirect(instructions, "DrawProjectProgress", (FillableBar, nameof(ThemedWidgets.ProgressBar)));
+            Redirect(instructions, "DrawProjectProgress", (FillableBar, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.ProgressBar))));
 
         private static IEnumerable<CodeInstruction> ListProjectsTranspiler(IEnumerable<CodeInstruction> instructions)
         {
             IEnumerable<CodeInstruction> code = Redirect(instructions, "ListProjects",
-                (CustomButtonText, nameof(ThemedWidgets.ProjectCard)),
-                (DrawLightHighlight, nameof(ThemedWidgets.CardHoverHighlight)),
-                (DrawStrongHighlight, nameof(ThemedWidgets.SearchMatchHighlight)));
+                (GetLabel, Stand(typeof(ProjectCards), nameof(ProjectCards.Label))),
+                (CustomButtonText, Stand(typeof(ProjectCards), nameof(ProjectCards.Card))),
+                (DrawLightHighlight, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.CardHoverHighlight))),
+                (DrawStrongHighlight, Stand(typeof(ThemedWidgets), nameof(ThemedWidgets.SearchMatchHighlight))));
             var clicked = AccessTools.Method(typeof(DoubleClick), nameof(DoubleClick.Clicked));
             bool inserted = false;
             foreach (CodeInstruction instruction in code)
@@ -92,7 +94,9 @@ namespace ResearchRethemed
             if (!inserted) Log.Warning($"{LogPrefix}No project selection found in ListProjects; double-click to start research is off.");
         }
 
-        private static IEnumerable<CodeInstruction> Redirect(IEnumerable<CodeInstruction> instructions, string where, params (MethodInfo target, string replacement)[] calls)
+        private static MethodInfo Stand(Type type, string name) => AccessTools.Method(type, name);
+
+        private static IEnumerable<CodeInstruction> Redirect(IEnumerable<CodeInstruction> instructions, string where, params (MethodInfo target, MethodInfo replacement)[] calls)
         {
             var found = new bool[calls.Length];
             foreach (CodeInstruction instruction in instructions)
@@ -103,7 +107,7 @@ namespace ResearchRethemed
                     {
                         MethodInfo target = calls[i].target;
                         if (target == null) continue;
-                        MethodInfo replacement = AccessTools.Method(typeof(ThemedWidgets), calls[i].replacement);
+                        MethodInfo replacement = calls[i].replacement;
                         if (called.IsGenericMethod && target.IsGenericMethodDefinition && called.GetGenericMethodDefinition() == target)
                         {
                             instruction.operand = replacement.MakeGenericMethod(called.GetGenericArguments());
@@ -121,7 +125,7 @@ namespace ResearchRethemed
                 yield return instruction;
             }
             for (int i = 0; i < calls.Length; i++)
-                if (!found[i]) Log.Warning($"{LogPrefix}{calls[i].replacement} found no call to replace in {where}; that part stays vanilla.");
+                if (!found[i]) Log.Warning($"{LogPrefix}{calls[i].replacement.Name} found no call to replace in {where}; that part stays vanilla.");
         }
     }
 }

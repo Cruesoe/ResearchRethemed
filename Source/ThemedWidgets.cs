@@ -10,7 +10,6 @@ namespace ResearchRethemed
 {
     internal static class ThemedWidgets
     {
-        private const int CardHoverSalt = 52947;
         private const float TabGap = 4f;
         private const float TabHeight = 28f;
         // Vanilla's overflow tab rows: 32px for one row, 31px a row for more.
@@ -101,53 +100,6 @@ namespace ResearchRethemed
             return picked;
         }
 
-        public static bool ProjectCard(ref Rect rect, string label, Color bgColor, Color textColor, Color borderColor, Color unfilledBgColor,
-            bool cacheHeight, float borderSize, bool doMouseoverSound, bool active, float fillPercent)
-        {
-            if (!Look.On)
-                return Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseoverSound, active, fillPercent);
-            if (Event.current.type == EventType.Repaint)
-            {
-                try
-                {
-                    DrawCard(rect, bgColor, borderColor, borderSize > 1f, fillPercent);
-                }
-                catch (Exception ex)
-                {
-                    Look.Fail(ex);
-                }
-            }
-            if (doMouseoverSound) MouseoverSounds.DoRegion(rect);
-            return active && Widgets.ButtonInvisible(rect, doMouseoverSound: false);
-        }
-
-        private static void DrawCard(Rect rect, Color fill, Color outline, bool thickOutline, float progress)
-        {
-            float hover = ThemeMotion.Hover(rect, CardHoverSalt, Mouse.IsOver(rect));
-            // Vanilla's plain grey outline becomes a lighter edge of the card's own color; highlight outlines keep theirs.
-            Color edge = outline == TexUI.DefaultBorderResearchColor ? Color.Lerp(Color.Lerp(Theme.BG, fill, 0.6f), Color.white, 0.2f) : outline;
-            Rounded.BeginBatch();
-            try
-            {
-                Rounded.Fill(rect, Theme.BG);
-                float width = Mathf.Round(rect.width * Mathf.Clamp01(progress));
-                if (width >= 1f)
-                    Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), fill,
-                        width >= rect.width - Rounded.Radius ? Corners.All : Corners.TopLeft | Corners.BottomLeft);
-                if (hover > 0f)
-                    Rounded.Fill(rect.ContractedBy(2f), new Color(1f, 1f, 1f, 0.06f * hover));
-                Rounded.Border(rect, edge);
-                if (thickOutline)
-                    Rounded.Border(rect.ContractedBy(1f), Faces.Fade(edge, 0.8f));
-            }
-            finally
-            {
-                Rounded.EndBatch();
-            }
-            if (hover > 0f)
-                CoreWidgets.EdgeGlow(rect, Color.Lerp(fill, Color.white, 0.3f));
-        }
-
         public static void CardHoverHighlight(Rect rect)
         {
             if (!Look.On) Widgets.DrawLightHighlight(rect);
@@ -215,7 +167,20 @@ namespace ResearchRethemed
             if (Event.current.type != EventType.Repaint) return rect;
             try
             {
-                CoreWidgets.Gauge(rect, fillPercent, Theme.HighlightBlue);
+                Rounded.BeginBatch();
+                try
+                {
+                    Rounded.Fill(rect, Theme.BGDark);
+                    float width = Mathf.Round(rect.width * Mathf.Clamp01(fillPercent));
+                    if (width >= 1f)
+                        Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), Theme.HighlightBlue,
+                            width >= rect.width - Rounded.Radius ? Corners.All : Corners.TopLeft | Corners.BottomLeft);
+                    Rounded.Border(rect, Color.Lerp(Theme.BGDark, Theme.HighlightGray, 0.35f));
+                }
+                finally
+                {
+                    Rounded.EndBatch();
+                }
             }
             catch (Exception ex)
             {
