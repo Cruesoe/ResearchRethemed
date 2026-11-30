@@ -29,8 +29,6 @@ namespace ResearchRethemed
         public static void Apply(Harmony harmony)
         {
             Patch(harmony, Window, "ListProjects", transpiler: nameof(ListProjectsTranspiler));
-            if (Look.DeferToOrganized) return;
-
             Patch(harmony, typeof(Verse.Window), "get_Margin", postfix: nameof(WindowChrome.MarginPostfix), owner: typeof(WindowChrome));
             Patch(harmony, typeof(Verse.Window), "InnerWindowOnGUI", prefix: nameof(WindowChrome.InnerWindowOnGUIPrefix), owner: typeof(WindowChrome));
             Patch(harmony, Window, "get_InitialSize", postfix: nameof(WindowChrome.InitialSizePostfix), owner: typeof(WindowChrome));
@@ -75,7 +73,7 @@ namespace ResearchRethemed
 
         private static IEnumerable<CodeInstruction> ListProjectsTranspiler(IEnumerable<CodeInstruction> instructions)
         {
-            IEnumerable<CodeInstruction> code = Look.DeferToOrganized ? instructions : Redirect(instructions, "ListProjects",
+            IEnumerable<CodeInstruction> code = Redirect(instructions, "ListProjects",
                 (CustomButtonText, nameof(ThemedWidgets.ProjectCard)),
                 (DrawLightHighlight, nameof(ThemedWidgets.CardHoverHighlight)),
                 (DrawStrongHighlight, nameof(ThemedWidgets.SearchMatchHighlight)));

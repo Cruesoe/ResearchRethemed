@@ -1,21 +1,32 @@
 using System;
+using RimWorld;
 using UIRethemed.Core;
+using Verse;
 
 namespace ResearchRethemed
 {
     internal static class Look
     {
-        public const string ResearchOrganizedPackageId = "cruesoe.research.organized";
         public const string Part = "ResearchRethemed.Window";
 
-        // Research: Organized draws its own UI Rethemed look on the same window.
-        public static bool DeferToOrganized;
+        // True only while the vanilla research window itself draws its contents themed, so windows built on it stay vanilla.
+        public static bool Drawing;
 
-        public static bool On => !DeferToOrganized && !Failsafe.Failed(Part);
+        public static bool Enabled => !Failsafe.Failed(Part);
+
+        public static bool On => Drawing && Enabled;
+
+        public static bool IsVanillaWindow(Window? window) => window != null && window.GetType() == typeof(MainTabWindow_Research);
 
         public static void Caught(Exception ex)
         {
             Failsafe.Caught(ex);
+            Theme.Reset();
+        }
+
+        public static void Fail(Exception ex)
+        {
+            Failsafe.Fail(Part, ex.ToString());
             Theme.Reset();
         }
     }

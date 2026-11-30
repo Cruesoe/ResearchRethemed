@@ -9,5 +9,5 @@ Built on [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406]
 [/list]
 
 [h2]Compatibility[/h2]
-With [b]Research: Organized[/b], which has its own UI Rethemed look, only the double-click is added.
+Not compatible with [b]Research: Organized[/b] or [b]UI Rethemed - Research[/b], which draw their own research windows.
 Safe to add to or remove from an existing save.

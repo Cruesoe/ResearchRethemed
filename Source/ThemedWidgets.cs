@@ -8,7 +8,6 @@ using Verse.Sound;
 
 namespace ResearchRethemed
 {
-    // Stand-ins for the vanilla calls inside the research window: each draws the UI Rethemed look, or calls vanilla when the look is off.
     internal static class ThemedWidgets
     {
         private const int CardHoverSalt = 52947;
@@ -27,7 +26,6 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Rounded.BeginBatch();
@@ -43,9 +41,8 @@ namespace ResearchRethemed
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static TabRecord? TabsOverflow<T>(Rect baseRect, List<T> tabs, float minTabWidth, float maxTabWidth) where T : TabRecord
@@ -97,11 +94,7 @@ namespace ResearchRethemed
                     {
                         picked = tab;
                         Action? action = tab.clickedAction;
-                        Failsafe.Later(() =>
-                        {
-                            SoundDefOf.RowTabSelect.PlayOneShotOnCamera();
-                            action?.Invoke();
-                        });
+                        if (action != null) Failsafe.Later(action);
                     }
                 }
             }
@@ -115,16 +108,14 @@ namespace ResearchRethemed
                 return Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseoverSound, active, fillPercent);
             if (Event.current.type == EventType.Repaint)
             {
-                Failsafe.Watch();
                 try
                 {
                     DrawCard(rect, bgColor, borderColor, borderSize > 1f, fillPercent);
                 }
                 catch (Exception ex)
                 {
-                    Look.Caught(ex);
+                    Look.Fail(ex);
                 }
-                Failsafe.Unwatch(Look.Part);
             }
             if (doMouseoverSound) MouseoverSounds.DoRegion(rect);
             return active && Widgets.ButtonInvisible(rect, doMouseoverSound: false);
@@ -170,16 +161,14 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Rounded.Fill(rect, Faces.Fade(Theme.TitleAccent, 0.45f));
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static bool StartButton(Rect rect, string label, bool drawBackground, bool doMouseoverSound, bool active, TextAnchor? overrideTextAnchor)
@@ -210,32 +199,28 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Faces.Well(rect, Theme.HighlightGray);
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static Rect ProgressBar(Rect rect, float fillPercent, Texture2D fillTex, Texture2D bgTex, bool doBorder)
         {
             if (!Look.On) return Widgets.FillableBar(rect, fillPercent, fillTex, bgTex, doBorder);
             if (Event.current.type != EventType.Repaint) return rect;
-            Failsafe.Watch();
             try
             {
                 CoreWidgets.Gauge(rect, fillPercent, Theme.HighlightBlue);
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
             return rect;
         }
     }
