@@ -67,8 +67,8 @@ namespace ResearchRethemed
             bool noMatch = SearchWidget(owner).filter.Active && !MatchingProjects(owner).Contains(card);
 
             Color accent = finished ? Theme.HighlightGreen : locked ? Theme.HighlightGray : Theme.HighlightBlue;
-            Color face = locked ? Theme.BGDark : Color.Lerp(Theme.BG, accent, finished ? 0.3f : 0.22f);
-            Color edge = locked ? Color.Lerp(Theme.BGDark, Theme.HighlightGray, 0.35f) : Color.Lerp(Theme.BG, accent, current ? 1f : 0.65f);
+            Color face = locked ? Theme.BGLight : Color.Lerp(Theme.BGLight, accent, finished ? 0.45f : 0.4f);
+            Color edge = locked ? Color.Lerp(Theme.BGLight, Theme.HighlightGray, 0.5f) : Color.Lerp(Theme.BGLight, accent, current ? 1f : 0.85f);
             bool thick = current;
             if (SelectedProject(owner) == card)
             {
@@ -88,7 +88,7 @@ namespace ResearchRethemed
                 Rounded.Fill(rect, face);
                 float width = finished ? 0f : Mathf.Round(rect.width * Mathf.Clamp01(progress));
                 if (width >= 1f)
-                    Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), Color.Lerp(Theme.BG, Theme.HighlightBlue, current ? 0.75f : 0.45f),
+                    Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), Color.Lerp(Theme.BGLight, Theme.HighlightBlue, current ? 0.85f : 0.6f),
                         width >= rect.width - Rounded.Radius ? Corners.All : Corners.TopLeft | Corners.BottomLeft);
                 if (hover > 0f)
                     Rounded.Fill(rect.ContractedBy(2f), new Color(1f, 1f, 1f, 0.06f * hover));
