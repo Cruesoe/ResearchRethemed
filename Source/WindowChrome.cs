@@ -18,16 +18,16 @@ namespace ResearchRethemed
         private static float openedAt;
         private static bool groupOpen;
 
-        private static bool Applies(Window window) => window != null && window.GetType() == typeof(MainTabWindow_Research) && Look.On;
+        private static bool Applies(Window window) => Look.IsVanillaWindow(window) && Look.Enabled;
 
         public static void MarginPostfix(Window __instance, ref float __result)
         {
             if (Applies(__instance)) __result = WindowMargin;
         }
 
-        public static void InitialSizePostfix(ref Vector2 __result)
+        public static void InitialSizePostfix(MainTabWindow_Research __instance, ref Vector2 __result)
         {
-            if (Look.On) __result.y = Mathf.Min(__result.y + TitleBarHeight + 2f * ContentInset, UI.screenHeight - 35);
+            if (Applies(__instance)) __result.y = Mathf.Min(__result.y + TitleBarHeight + 2f * ContentInset, UI.screenHeight - 35);
         }
 
         public static void PostOpenPostfix()
@@ -38,8 +38,8 @@ namespace ResearchRethemed
 
         public static void InnerWindowOnGUIPrefix(Window __instance)
         {
-            if (__instance == null || __instance.GetType() != typeof(MainTabWindow_Research)) return;
-            bool on = Look.On;
+            if (!Look.IsVanillaWindow(__instance)) return;
+            bool on = Look.Enabled;
             __instance.doWindowBackground = !on;
             if (!on) return;
             Failsafe.Watch();
@@ -57,6 +57,7 @@ namespace ResearchRethemed
         public static void DoWindowContentsPrefix(MainTabWindow_Research __instance, ref Rect inRect)
         {
             groupOpen = false;
+            Look.Drawing = false;
             if (!Applies(__instance)) return;
             Failsafe.Watch();
             try
@@ -73,11 +74,13 @@ namespace ResearchRethemed
                 inRect.width - 2f * ContentInset, inRect.height - TitleBarHeight - 2f * ContentInset);
             Widgets.BeginGroup(content);
             groupOpen = true;
+            Look.Drawing = true;
             inRect = content.AtZero();
         }
 
         public static void DoWindowContentsFinalizer()
         {
+            Look.Drawing = false;
             if (!groupOpen) return;
             groupOpen = false;
             Widgets.EndGroup();

@@ -5,9 +5,10 @@ Built on [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406]
 [h2]Features[/h2]
 [list]
 [*][b]Same window, new look:[/b] The vanilla layout and behavior are kept. The window gets Core's background and title bar, and the project cards, tabs, panels, buttons and progress bar are drawn in Core's style.
+[*][b]Cards you can read at a glance:[/b] Projects you can start now are blue, finished ones green and locked ones dark, and a card fills from the left as it is researched. The selected project is outlined in yellow.
 [*][b]Double-click to research:[/b] Double-click a project to start researching it.
 [/list]
 
 [h2]Compatibility[/h2]
-With [b]Research: Organized[/b], which has its own UI Rethemed look, only the double-click is added.
+Not compatible with [b]Research: Organized[/b] or [b]UI Rethemed - Research[/b], which draw their own research windows.
 Safe to add to or remove from an existing save.

@@ -8,10 +8,8 @@ using Verse.Sound;
 
 namespace ResearchRethemed
 {
-    // Stand-ins for the vanilla calls inside the research window: each draws the UI Rethemed look, or calls vanilla when the look is off.
     internal static class ThemedWidgets
     {
-        private const int CardHoverSalt = 52947;
         private const float TabGap = 4f;
         private const float TabHeight = 28f;
         // Vanilla's overflow tab rows: 32px for one row, 31px a row for more.
@@ -27,7 +25,6 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Rounded.BeginBatch();
@@ -43,9 +40,8 @@ namespace ResearchRethemed
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static TabRecord? TabsOverflow<T>(Rect baseRect, List<T> tabs, float minTabWidth, float maxTabWidth) where T : TabRecord
@@ -97,64 +93,11 @@ namespace ResearchRethemed
                     {
                         picked = tab;
                         Action? action = tab.clickedAction;
-                        Failsafe.Later(() =>
-                        {
-                            SoundDefOf.RowTabSelect.PlayOneShotOnCamera();
-                            action?.Invoke();
-                        });
+                        if (action != null) Failsafe.Later(action);
                     }
                 }
             }
             return picked;
-        }
-
-        public static bool ProjectCard(ref Rect rect, string label, Color bgColor, Color textColor, Color borderColor, Color unfilledBgColor,
-            bool cacheHeight, float borderSize, bool doMouseoverSound, bool active, float fillPercent)
-        {
-            if (!Look.On)
-                return Widgets.CustomButtonText(ref rect, label, bgColor, textColor, borderColor, unfilledBgColor, cacheHeight, borderSize, doMouseoverSound, active, fillPercent);
-            if (Event.current.type == EventType.Repaint)
-            {
-                Failsafe.Watch();
-                try
-                {
-                    DrawCard(rect, bgColor, borderColor, borderSize > 1f, fillPercent);
-                }
-                catch (Exception ex)
-                {
-                    Look.Caught(ex);
-                }
-                Failsafe.Unwatch(Look.Part);
-            }
-            if (doMouseoverSound) MouseoverSounds.DoRegion(rect);
-            return active && Widgets.ButtonInvisible(rect, doMouseoverSound: false);
-        }
-
-        private static void DrawCard(Rect rect, Color fill, Color outline, bool thickOutline, float progress)
-        {
-            float hover = ThemeMotion.Hover(rect, CardHoverSalt, Mouse.IsOver(rect));
-            // Vanilla's plain grey outline becomes a lighter edge of the card's own color; highlight outlines keep theirs.
-            Color edge = outline == TexUI.DefaultBorderResearchColor ? Color.Lerp(Color.Lerp(Theme.BG, fill, 0.6f), Color.white, 0.2f) : outline;
-            Rounded.BeginBatch();
-            try
-            {
-                Rounded.Fill(rect, Theme.BG);
-                float width = Mathf.Round(rect.width * Mathf.Clamp01(progress));
-                if (width >= 1f)
-                    Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), fill,
-                        width >= rect.width - Rounded.Radius ? Corners.All : Corners.TopLeft | Corners.BottomLeft);
-                if (hover > 0f)
-                    Rounded.Fill(rect.ContractedBy(2f), new Color(1f, 1f, 1f, 0.06f * hover));
-                Rounded.Border(rect, edge);
-                if (thickOutline)
-                    Rounded.Border(rect.ContractedBy(1f), Faces.Fade(edge, 0.8f));
-            }
-            finally
-            {
-                Rounded.EndBatch();
-            }
-            if (hover > 0f)
-                CoreWidgets.EdgeGlow(rect, Color.Lerp(fill, Color.white, 0.3f));
         }
 
         public static void CardHoverHighlight(Rect rect)
@@ -170,16 +113,14 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Rounded.Fill(rect, Faces.Fade(Theme.TitleAccent, 0.45f));
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static bool StartButton(Rect rect, string label, bool drawBackground, bool doMouseoverSound, bool active, TextAnchor? overrideTextAnchor)
@@ -210,32 +151,41 @@ namespace ResearchRethemed
                 return;
             }
             if (Event.current.type != EventType.Repaint) return;
-            Failsafe.Watch();
             try
             {
                 Faces.Well(rect, Theme.HighlightGray);
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
         }
 
         public static Rect ProgressBar(Rect rect, float fillPercent, Texture2D fillTex, Texture2D bgTex, bool doBorder)
         {
             if (!Look.On) return Widgets.FillableBar(rect, fillPercent, fillTex, bgTex, doBorder);
             if (Event.current.type != EventType.Repaint) return rect;
-            Failsafe.Watch();
             try
             {
-                CoreWidgets.Gauge(rect, fillPercent, Theme.HighlightBlue);
+                Rounded.BeginBatch();
+                try
+                {
+                    Rounded.Fill(rect, Theme.BGDark);
+                    float width = Mathf.Round(rect.width * Mathf.Clamp01(fillPercent));
+                    if (width >= 1f)
+                        Rounded.Fill(new Rect(rect.x, rect.y, width, rect.height), Theme.HighlightBlue,
+                            width >= rect.width - Rounded.Radius ? Corners.All : Corners.TopLeft | Corners.BottomLeft);
+                    Rounded.Border(rect, Color.Lerp(Theme.BGDark, Theme.HighlightGray, 0.35f));
+                }
+                finally
+                {
+                    Rounded.EndBatch();
+                }
             }
             catch (Exception ex)
             {
-                Look.Caught(ex);
+                Look.Fail(ex);
             }
-            Failsafe.Unwatch(Look.Part);
             return rect;
         }
     }

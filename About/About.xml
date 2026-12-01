@@ -25,13 +25,17 @@
     <li>brrainz.harmony</li>
     <li>LazyFridayStudio.UIRethemed.Core</li>
   </loadAfter>
+  <incompatibleWith>
+    <li>cruesoe.research.organized</li>
+    <li>LazyFridayStudio.UIRethemed.Research</li>
+  </incompatibleWith>
   <description>The vanilla research window in the look of the UI Rethemed mods.
 
-The window keeps its vanilla layout and works as before, with UI Rethemed - Core's window background and title bar, rounded project cards, themed tabs, panels, buttons and progress bar. All of it follows the palette chosen in Core's settings.
+The window keeps its vanilla layout and works as before, with UI Rethemed - Core's window background and title bar, themed tabs, panels, buttons and progress bar, and project cards tinted by state: blue when you can start them, green when finished, dark when locked, filling as research progresses. All of it follows the palette chosen in Core's settings.
 
 Double-click a project to start researching it.
 
-With Research: Organized, which has its own UI Rethemed look, only the double-click is added.
+Not compatible with Research: Organized or UI Rethemed - Research, which draw their own research windows.
 
 Needs UI Rethemed - Core. Safe to add to or remove from an existing save.</description>
 </ModMetaData>
